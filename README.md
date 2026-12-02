@@ -20,7 +20,7 @@ Open http://localhost:8000. The repository root contains the working app and its
 
 ## Current state
 
-The site is launched and technically crawlable: `robots.txt` allows crawling, `index.html` has a canonical URL, OG/Twitter preview image, a real `<title>`, and a sitemap. GA4 (`G-4DYFKSNFBG`) is wired up alongside AdSense (`ads.txt` verifies publisher `pub-4410729598083068`). Search-engine indexing is external state and should be verified in Search Console rather than assumed from repository configuration.
+The site is launched and technically crawlable: `robots.txt` allows crawling, `index.html` has a canonical URL, OG/Twitter preview image, a real `<title>`, and a sitemap. GA4 (`G-FZ9BXBPXLK`) is wired up alongside AdSense (`ads.txt` verifies publisher `pub-4410729598083068`). Search-engine indexing is external state and should be verified in Search Console rather than assumed from repository configuration.
 
 The app manifest is available in `data/people.json`. It contains all 100 records and maps the composite image by `exportOrder`, so tied Forbes ranks cannot shift later portraits. Empty portrait cells remain in the manifest for auditability and are excluded from matching.
 
