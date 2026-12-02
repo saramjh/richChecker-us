@@ -3,6 +3,20 @@ import { createHash } from "node:crypto"
 
 const script = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf8")
 const index = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8")
+const readme = fs.readFileSync(new URL("../README.md", import.meta.url), "utf8")
+// Keep the documented stream and both first-party GA4 tags bound to the
+// confirmed RichChecker US measurement stream. An accidental stream switch
+// would silently break comparisons with previous native Analytics reports.
+const originalGa4Id = 'G-FZ9BXBPXLK'
+const configIds = [...index.matchAll(/gtag\('config',\s*'(G-[A-Z0-9]+)'\)/g)].map(match => match[1])
+const tagIds = [...index.matchAll(/googletagmanager\.com\/gtag\/js\?id=(G-[A-Z0-9]+)/g)].map(match => match[1])
+const readmeIds = [...readme.matchAll(/GA4 \(`(G-[A-Z0-9]+)`\)/g)].map(match => match[1])
+for (const [label, ids] of [['gtag config', configIds], ['gtag source', tagIds], ['README', readmeIds]]) {
+  if (ids.length !== 1 || ids[0] !== originalGa4Id) {
+    throw new Error(`RichChecker US GA4 ${label} is not bound to original stream ${originalGa4Id}: ${ids.join(',')}`)
+  }
+}
+
 const tiffWorker = fs.readFileSync(new URL("../assets/vendor/tiff-worker.js", import.meta.url), "utf8")
 const utif = fs.readFileSync(new URL("../assets/vendor/utif.js", import.meta.url), "utf8")
 
