@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -71,5 +72,29 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: "."
+          name: github-pages-${{ github.run_attempt }}
+      - name: Wait for the exact Pages artifact to be queryable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          for check in $(seq 1 15); do
+            names="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" --jq '.artifacts[].name')"
+            count="$(printf '%s\n' "$names" | grep -Fxc "$PAGES_ARTIFACT_NAME" || true)"
+            if [ "$count" -eq 1 ]; then
+              echo "Pages artifact $PAGES_ARTIFACT_NAME is registered (check $check)."
+              exit 0
+            fi
+            if [ "$count" -gt 1 ]; then
+              echo "::error::Multiple matching Pages artifacts: $PAGES_ARTIFACT_NAME"
+              exit 1
+            fi
+            sleep 4
+          done
+          echo "::error::Pages artifact $PAGES_ARTIFACT_NAME was not visible within the bounded checks."
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
